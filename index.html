@@ -1,0 +1,814 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lois & Whyte - Our Wedding</title>
+    <link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --brown: #42271E; 
+            --cream: #F4EBE1;
+            --tan-accent: #D4B59D;
+            --text-dark: #3F2C24;
+            --text-light: #FFF0E5;
+            --font-script: 'Pinyon Script', cursive;
+            --font-serif: 'Playfair Display', serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            font-size: 16px;
+        }
+
+        body {
+            font-family: var(--font-serif);
+            color: var(--text-dark);
+            background-color: var(--cream);
+            overflow-x: hidden;
+            width: 100%; /* Changed from 100vw to prevent horizontal scroll bugs */
+        }
+
+        /* --- Animations --- */
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(-4deg); }
+            50% { transform: translateY(-12px) rotate(-4deg); }
+            100% { transform: translateY(0px) rotate(-4deg); }
+        }
+
+        @keyframes floatDelayed {
+            0% { transform: translateY(0px) rotate(3deg); }
+            50% { transform: translateY(-12px) rotate(3deg); }
+            100% { transform: translateY(0px) rotate(3deg); }
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(212, 181, 157, 0.4); }
+            70% { box-shadow: 0 0 0 15px rgba(212, 181, 157, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(212, 181, 157, 0); }
+        }
+
+        .floating { animation: float 6s ease-in-out infinite; }
+        .floating-delayed { animation: floatDelayed 6s ease-in-out infinite; animation-delay: 2s; }
+
+        /* Scroll Reveal Classes */
+        .fade-up {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.8s cubic-bezier(0.5, 0, 0, 1), transform 0.8s cubic-bezier(0.5, 0, 0, 1);
+        }
+        .fade-in {
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+        }
+        .fade-up.show, .fade-in.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .delay-1 { transition-delay: 0.1s; }
+        .delay-2 { transition-delay: 0.2s; }
+        .delay-3 { transition-delay: 0.3s; }
+
+        /* --- Navigation Bar --- */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 70px;
+            background-color: rgba(244, 235, 225, 0.95);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 5%;
+            z-index: 1000;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.05);
+        }
+
+        .nav-logo {
+            font-family: var(--font-script);
+            font-size: clamp(1.8rem, 4vw, 2.2rem);
+            color: var(--brown);
+            text-decoration: none;
+            line-height: 1;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-dark);
+            font-family: sans-serif;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: bold;
+            position: relative;
+            transition: color 0.3s;
+        }
+
+        .nav-links a::after {
+            content: ''; position: absolute; width: 0; height: 2px;
+            bottom: -4px; left: 0; background-color: var(--tan-accent); transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover { color: var(--tan-accent); }
+        .nav-links a:hover::after { width: 100%; }
+
+        .hamburger {
+            display: none; cursor: pointer; flex-direction: column; gap: 5px; z-index: 1001;
+        }
+
+        .hamburger span {
+            display: block; width: 25px; height: 3px; background-color: var(--brown);
+            border-radius: 3px; transition: all 0.3s ease;
+        }
+
+        @media(max-width: 768px) {
+            .hamburger { display: flex; }
+            .nav-links {
+                position: fixed; top: 0; right: -100%; height: 100vh; width: 250px; max-width: 80vw;
+                background-color: var(--cream); flex-direction: column; justify-content: center;
+                gap: 40px; box-shadow: -5px 0 15px rgba(0,0,0,0.1); transition: right 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+            .nav-links.active { right: 0; }
+            .hamburger.active span:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+            .hamburger.active span:nth-child(2) { opacity: 0; }
+            .hamburger.active span:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+        }
+
+        section {
+            width: 100%; 
+            padding: 80px 5%; /* Fluid padding for perfectly fitted sides */
+            position: relative;
+            display: flex; 
+            justify-content: center; 
+            overflow: hidden;
+        }
+
+        .content-wrapper { max-width: 1000px; width: 100%; position: relative; z-index: 2; }
+        
+        /* Universal Typography Scaling */
+        .script-text {
+            font-family: var(--font-script); 
+            font-size: clamp(3rem, 10vw, 6.5rem);
+            color: var(--text-light); text-align: center; margin: 0; line-height: 1.1;
+            text-shadow: 2px 2px 10px rgba(0,0,0,0.2);
+        }
+
+        .section-header {
+            font-family: var(--font-script); 
+            font-size: clamp(2.2rem, 8vw, 4rem);
+            color: var(--tan-accent); text-align: center; margin-bottom: 40px; position: relative;
+        }
+
+        .section-header::after {
+            content: ''; display: block; width: 60px; height: 2px;
+            background-color: var(--tan-accent); margin: 10px auto 0; border-radius: 2px;
+        }
+
+        .photo-frame {
+            background-color: white; padding: 6px; padding-bottom: 20px;
+            box-shadow: 2px 4px 12px rgba(0,0,0,0.15); display: inline-block;
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+        }
+
+        .photo-frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
+        
+        @media(hover: hover) {
+            .photo-frame:hover { transform: scale(1.03) !important; box-shadow: 5px 15px 30px rgba(0,0,0,0.25); z-index: 10; }
+        }
+
+        /* --- Hero Section --- */
+        .hero {
+            background-color: var(--brown); min-height: 100vh; display: flex;
+            align-items: center; color: var(--text-light); padding-top: 100px; padding-bottom: 60px;
+        }
+
+        .hero .content-wrapper { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 30px; }
+        .hero-text { display: flex; flex-direction: column; align-items: center; width: 100%; }
+
+        .hero .intro {
+            font-size: clamp(1rem, 3vw, 1.2rem); line-height: 1.6; max-width: 450px;
+            margin: 15px 0 35px; letter-spacing: 0.5px; opacity: 0.9;
+        }
+
+        .rsvp-btn {
+            background-color: var(--cream); color: var(--text-dark); text-decoration: none;
+            padding: 14px 35px; font-family: sans-serif; font-size: 14px; font-weight: bold;
+            letter-spacing: 2px; text-transform: uppercase; border-radius: 30px;
+            transition: all 0.3s ease; display: inline-block; cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2); animation: pulse 2.5s infinite;
+        }
+
+        .rsvp-btn:hover {
+            background-color: var(--tan-accent); color: white; transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3); animation: none;
+        }
+
+        .hero-images { position: relative; width: 100%; max-width: 600px; height: 320px; margin-top: 20px; }
+        .hero-img-1 { position: absolute; width: 55%; height: 220px; left: 0; top: 10px; z-index: 2; transform: rotate(-4deg); }
+        .hero-img-2 { position: absolute; width: 65%; height: 280px; right: 0; bottom: 0; z-index: 1; transform: rotate(3deg); }
+
+        @media(min-width: 900px) {
+            .hero { padding-top: 140px; padding-bottom: 80px; }
+            .hero .content-wrapper { flex-direction: row; text-align: left; justify-content: space-between; gap: 40px; }
+            .hero-text { align-items: flex-start; flex: 0 0 40%; }
+            .script-text { text-align: left; }
+            .hero .intro { margin: 20px 0 40px 0; }
+            .hero-images { flex: 0 0 55%; height: 500px; margin-top: 0; }
+            .hero-img-1 { width: 45%; height: 300px; top: 40px; }
+            .hero-img-2 { width: 55%; height: 400px; bottom: 20px; }
+        }
+
+        /* --- How We Met Section --- */
+        .how-we-met { background-color: var(--brown); color: var(--text-light); }
+        .hwm-container { display: flex; flex-direction: column; gap: 40px; width: 100%; }
+        .hwm-left, .hwm-right { flex: 1; width: 100%; }
+
+        .video-wrapper {
+            width: 100%; aspect-ratio: 16 / 9; background-color: #2c1b14; position: relative;
+            margin-bottom: 25px; border: 4px solid var(--cream); box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+            display: flex; justify-content: center; align-items: center; cursor: pointer;
+            overflow: hidden; transition: transform 0.4s ease;
+        }
+        @media(hover: hover) { .video-wrapper:hover { transform: scale(1.02); } }
+        
+        .video-wrapper::after { content: '▶'; font-size: 3rem; color: var(--tan-accent); opacity: 0.8; transition: all 0.3s ease; }
+        .video-wrapper:hover::after { opacity: 1; color: var(--cream); transform: scale(1.1); }
+        .video-text { font-size: 1rem; line-height: 1.8; opacity: 0.9; text-align: justify; }
+
+        .slider-wrapper {
+            position: relative; width: 100%; background-color: white; padding: 10px; padding-bottom: 20px;
+            box-shadow: 2px 4px 15px rgba(0,0,0,0.2); transform: rotate(2deg); transition: transform 0.4s ease;
+        }
+        @media(hover: hover) { .slider-wrapper:hover { transform: rotate(2deg) scale(1.02); } }
+        
+        .slider-viewport { width: 100%; aspect-ratio: 4 / 3; overflow: hidden; position: relative; }
+        .slider-track { display: flex; width: 100%; height: 100%; }
+        .slide { min-width: 100%; height: 100%; }
+        .slide img { width: 100%; height: 100%; object-fit: cover; }
+
+        .slider-btn {
+            position: absolute; top: 45%; transform: translateY(-50%); background: rgba(255, 255, 255, 0.9);
+            border: none; width: 35px; height: 35px; border-radius: 50%; font-size: 16px; color: var(--brown);
+            cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.2); z-index: 10; display: flex;
+            justify-content: center; align-items: center; transition: all 0.3s;
+        }
+        .slider-btn:hover { background: var(--brown); color: white; }
+        .prev-btn { left: 10px; } .next-btn { right: 10px; }
+        .more-pictures-text { text-align: center; font-family: var(--font-script); font-size: clamp(1.4rem, 4vw, 1.8rem); color: var(--brown); margin-top: 15px; }
+
+        @media(min-width: 800px) {
+            .hwm-container { flex-direction: row; align-items: center; gap: 50px; }
+            .slider-btn { width: 45px; height: 45px; font-size: 20px; }
+            .prev-btn { left: -20px; } .next-btn { right: -20px; } /* Pull buttons outside slider on desktop */
+        }
+
+        /* --- About Section --- */
+        .about { background-color: var(--brown); color: var(--text-light); border-top: 1px dashed rgba(212, 181, 157, 0.3); }
+        .about .section-header { color: var(--tan-accent); }
+        .about .section-header::after { background-color: var(--text-light); opacity: 0.3; }
+
+        .about-grid { display: grid; grid-template-columns: 1fr; gap: 50px; margin-top: 20px; }
+        @media(min-width: 768px) { .about-grid { grid-template-columns: repeat(3, 1fr); gap: 30px; } }
+
+        .about-item { text-align: center; display: flex; flex-direction: column; align-items: center; }
+        .about-item .photo-frame { width: 60%; max-width: 250px; aspect-ratio: 1 / 1; margin-bottom: 20px; transform: rotate(2deg); }
+        @media(min-width: 768px){ .about-item .photo-frame { width: 80%; } }
+        
+        .about-item:nth-child(2) .photo-frame { transform: rotate(-3deg); }
+        .about-item:nth-child(3) .photo-frame { transform: rotate(4deg); }
+        .about-label { font-family: var(--font-script); font-size: clamp(2rem, 5vw, 2.5rem); color: var(--tan-accent); margin-bottom: 10px; }
+        .about-text { font-size: 1rem; line-height: 1.6; max-width: 280px; margin: 0 auto; opacity: 0.9; }
+
+        /* --- Banner Section --- */
+        .banner {
+            padding: 0; height: 40vh; min-height: 300px;
+            background-image: url('pictures/Photoshootwhytelois.png'); 
+            background-size: cover; background-position: center; background-attachment: fixed; position: relative;
+        }
+        @media(min-width: 768px) { .banner { height: 50vh; min-height: 400px; } }
+        .banner::after { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.3); }
+
+        /* --- Order of Events --- */
+        .order { background-color: var(--cream); color: var(--text-dark); text-align: center; }
+        .order .section-header { color: var(--brown); margin-bottom: 10px; }
+        .order .section-header::after { display: none; }
+        .order-date { font-size: 1.2rem; font-style: italic; margin-bottom: 40px; color: var(--brown); }
+        .order-container { display: flex; flex-direction: column; align-items: center; gap: 50px; width: 100%; }
+        
+        .order-list { flex: 1; max-width: 500px; width: 100%; margin: 0 auto; text-align: left; }
+        .order-item { 
+            display: flex; justify-content: flex-start; border-bottom: 1px solid rgba(66, 39, 30, 0.2); 
+            padding: 20px 0; align-items: center; transition: background-color 0.3s ease, padding-left 0.3s ease;
+        }
+        @media(hover: hover) { .order-item:hover { background-color: rgba(255, 255, 255, 0.4); padding-left: 10px; } }
+        
+        .order-time { font-weight: bold; width: 100px; flex-shrink: 0; font-size: 1rem; color: var(--brown); }
+        .order-event { font-size: 1.1rem; }
+        
+        .order-images { flex: 1; position: relative; min-height: 400px; display: none; width: 100%; }
+        @media(min-width: 800px) { 
+            .order-container { flex-direction: row; justify-content: space-between; align-items: stretch; }
+            .order-time { font-size: 1.1rem; }
+            .order-event { font-size: 1.2rem; }
+            .order-images { display: block; } 
+        }
+        
+        .order-img-1 { position: absolute; width: 200px; height: 250px; left: 10%; top: 0; transform: rotate(-5deg); }
+        .order-img-2 { position: absolute; width: 180px; height: 220px; right: 5%; bottom: 20px; transform: rotate(8deg); }
+
+        /* --- FAQs --- */
+        .faq { background-color: var(--brown); color: var(--text-light); }
+        .faq .section-header { color: var(--cream); }
+        .faq-grid { display: grid; grid-template-columns: 1fr; gap: 30px; max-width: 800px; margin: 0 auto; width: 100%; }
+        @media(min-width: 768px) { .faq-grid { grid-template-columns: repeat(3, 1fr); gap: 30px; } }
+        .faq-item { 
+            text-align: center; padding: 25px 20px; background: rgba(255, 255, 255, 0.03);
+            border-radius: 8px; transition: transform 0.3s ease, background 0.3s ease;
+        }
+        @media(hover: hover) { .faq-item:hover { transform: translateY(-5px); background: rgba(255, 255, 255, 0.08); } }
+        .faq-question { font-weight: bold; font-size: 1.1rem; color: var(--tan-accent); margin-bottom: 12px; display: block; line-height: 1.4; }
+        .faq-answer { font-size: 0.95rem; line-height: 1.6; opacity: 0.9;}
+
+        /* --- Contact Details --- */
+        .contact { background-color: var(--cream); color: var(--text-dark); text-align: center; padding-bottom: 120px; }
+        .contact .section-header { color: var(--brown); }
+        .contact .section-header::after { background-color: var(--brown); opacity: 0.3; }
+        
+        .contact-grid { display: grid; grid-template-columns: 1fr; gap: 30px; max-width: 700px; margin: 0 auto 60px; width: 100%; }
+        @media(min-width: 768px) { .contact-grid { grid-template-columns: 1fr 1fr; gap: 40px;} }
+        
+        .contact-item { 
+            padding: 30px 20px; background: rgba(255,255,255,0.6); border-radius: 12px; 
+            transition: box-shadow 0.3s ease, transform 0.3s ease;
+        }
+        @media(hover: hover) { .contact-item:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.1); } }
+        
+        .contact-label { font-family: var(--font-script); font-size: clamp(1.8rem, 5vw, 2rem); color: var(--brown); margin-bottom: 15px; display: block; }
+        .contact-details { font-size: 1rem; line-height: 1.8; }
+        .contact-details a { color: var(--brown); text-decoration: none; font-weight: bold; transition: color 0.3s; }
+        .contact-details a:hover { color: var(--tan-accent); }
+        
+        .polaroid-small { 
+            width: clamp(120px, 30vw, 150px); bottom: -40px; right: 5%; transform: rotate(-10deg); 
+            box-shadow: 2px 2px 10px rgba(0,0,0,0.2); border: 6px solid white; border-bottom-width: 20px; 
+            animation: float 7s ease-in-out infinite alternate; position: absolute; z-index: 10; pointer-events: none;
+        }
+
+        /* --- RSVP Modal Styles --- */
+        .modal-overlay {
+            display: none; position: fixed; z-index: 9999; left: 0; top: 0; width: 100%; height: 100%;
+            background-color: rgba(66, 39, 30, 0.85); justify-content: center; align-items: center;
+            opacity: 0; transition: opacity 0.3s ease; padding: 20px;
+        }
+        .modal-overlay.show { opacity: 1; }
+        
+        .modal-content {
+            background-color: var(--cream); padding: 40px 20px; border-radius: 12px; text-align: center;
+            position: relative; max-width: 450px; width: 100%; max-height: 90vh; overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.4); border: 2px solid var(--tan-accent); 
+            transform: translateY(-20px); transition: transform 0.3s ease;
+        }
+        @media(min-width: 400px) { .modal-content { padding: 40px 30px; } }
+        .modal-overlay.show .modal-content { transform: translateY(0); }
+        
+        .close-btn {
+            position: absolute; top: 15px; right: 20px; font-size: 28px; color: var(--brown); cursor: pointer;
+            line-height: 1; transition: transform 0.3s, color 0.3s; padding: 5px;
+        }
+        .close-btn:hover { color: var(--tan-accent); transform: rotate(90deg); }
+        
+        .modal-heading { font-family: var(--font-script); font-size: clamp(2.5rem, 8vw, 3.5rem); color: var(--brown); margin-bottom: 20px; line-height: 1; }
+        .form-group { margin-bottom: 20px; text-align: left; }
+        .form-group label { display: block; font-weight: bold; color: var(--brown); margin-bottom: 8px; font-size: 0.95rem; }
+        
+        .form-group input, .form-group select {
+            width: 100%; padding: 14px 12px; border: 1px solid var(--tan-accent); border-radius: 6px;
+            background-color: white; font-family: sans-serif; font-size: 1rem; color: var(--text-dark);
+            outline: none; transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        .form-group input:focus, .form-group select:focus { border-color: var(--brown); box-shadow: 0 0 5px rgba(66, 39, 30, 0.3); }
+        
+        .modal-submit-btn {
+            background-color: var(--brown); color: var(--cream); border: none; padding: 16px 20px; width: 100%;
+            border-radius: 6px; font-family: sans-serif; font-size: 1rem; font-weight: bold; letter-spacing: 2px;
+            text-transform: uppercase; cursor: pointer; transition: background-color 0.3s, transform 0.2s; margin-top: 10px;
+        }
+        .modal-submit-btn:hover { background-color: var(--tan-accent); transform: scale(1.02); }
+        
+        .spinner {
+            border: 5px solid rgba(212, 181, 157, 0.3); border-top: 5px solid var(--brown); border-radius: 50%;
+            width: 60px; height: 60px; animation: spin 1s linear infinite; margin: 30px auto 20px;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        .modal-text { font-size: 1.1rem; color: var(--brown); }
+        .modal-success h3 { font-family: var(--font-script); font-size: clamp(2.5rem, 8vw, 3.5rem); color: var(--tan-accent); margin-bottom: 10px; }
+
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="#home" class="nav-logo">Lois & Whyte</a>
+        
+        <div class="hamburger" id="hamburger">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+
+        <ul class="nav-links" id="nav-links">
+            <li><a href="#our-story">Our Story</a></li>
+            <li><a href="#details">Details</a></li>
+            <li><a href="#faqs">FAQs</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+    </nav>
+
+    <section class="hero" id="home">
+        <div class="content-wrapper fade-in">
+            <div class="hero-text fade-up">
+                <h1 class="script-text">Lois & Whyte</h1>
+                <p class="intro">The next chapter of our life together officially starts on December 4, 2026.</p>
+                <a href="#" class="rsvp-btn open-rsvp-btn">RSVP Here</a>
+            </div>
+            
+            <div class="hero-images fade-in">
+                <div class="photo-frame hero-img-1 floating">
+                    <img src="https://images.unsplash.com/photo-1606800052052-a08af7148866?auto=format&fit=crop&w=600&q=80" alt="Wedding Shoes and Details">
+                </div>
+                <div class="photo-frame hero-img-2 floating-delayed">
+                    <img src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=800&q=80" alt="Happy Couple">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="how-we-met" id="our-story">
+        <div class="content-wrapper">
+            <h2 class="section-header fade-up">How We Met</h2>
+            
+            <div class="hwm-container">
+                <div class="hwm-left fade-up delay-1">
+                    <div class="video-wrapper" title="Click to play video"></div>
+                    <p class="video-text">
+                        It all started with a chance encounter that neither of us saw coming. From our first coffee date that lasted hours, to countless adventures and quiet moments, our story has been nothing short of magical. Watch the short video above to hear the full story of how our paths crossed and how we knew it was meant to be forever.
+                    </p>
+                </div>
+
+                <div class="hwm-right fade-up delay-2">
+                    <div class="slider-wrapper">
+                        <button class="slider-btn prev-btn">&#10094;</button>
+                        <button class="slider-btn next-btn">&#10095;</button>
+                        
+                        <div class="slider-viewport">
+                            <div class="slider-track">
+                                <div class="slide" id="last-clone"><img src="https://images.unsplash.com/photo-1523438885200-e635ba2c371e?auto=format&fit=crop&w=600&q=80" alt="Memory 6"></div>
+                                <div class="slide"><img src="https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=600&q=80" alt="Memory 1"></div>
+                                <div class="slide"><img src="https://images.unsplash.com/photo-1507504031003-b417219a0fde?auto=format&fit=crop&w=600&q=80" alt="Memory 2"></div>
+                                <div class="slide"><img src="https://images.unsplash.com/photo-1469334031218-e382a71b716b?auto=format&fit=crop&w=600&q=80" alt="Memory 3"></div>
+                                <div class="slide"><img src="https://images.unsplash.com/photo-1474552226712-ac0f0961a954?auto=format&fit=crop&w=600&q=80" alt="Memory 4"></div>
+                                <div class="slide"><img src="https://images.unsplash.com/photo-1510076857177-7470076d4098?auto=format&fit=crop&w=600&q=80" alt="Memory 5"></div>
+                                <div class="slide"><img src="https://images.unsplash.com/photo-1523438885200-e635ba2c371e?auto=format&fit=crop&w=600&q=80" alt="Memory 6"></div>
+                                <div class="slide" id="first-clone"><img src="https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=600&q=80" alt="Memory 1"></div>
+                            </div>
+                        </div>
+                        <p class="more-pictures-text">Here are more pictures</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="about" id="details">
+        <div class="content-wrapper">
+            <h2 class="section-header fade-up">About the wedding</h2>
+            <div class="about-grid">
+                <div class="about-item fade-up delay-1">
+                    <div class="photo-frame">
+                        <img src="https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=400&q=80" alt="Calendar">
+                    </div>
+                    <span class="about-label">When</span>
+                    <p class="about-text">Saturday, December 4, 2026<br>Starts at 3:00 PM in the afternoon.</p>
+                </div>
+                <div class="about-item fade-up delay-2">
+                    <div class="photo-frame">
+                        <img src="https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=400&q=80" alt="Venue">
+                    </div>
+                    <span class="about-label">Where</span>
+                    <p class="about-text">The celebration is held at<br>Grand Manor Estate HQ<br>Anywhere St, Any City.</p>
+                </div>
+                <div class="about-item fade-up delay-3">
+                    <div class="photo-frame">
+                        <img src="https://images.unsplash.com/photo-1595914616238-d621528570c9?auto=format&fit=crop&w=400&q=80" alt="Attire">
+                    </div>
+                    <span class="about-label">Wear</span>
+                    <p class="about-text">Cocktail/Semi-formal attire.<br>Please wear comfortable shoes.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="banner fade-in"></section>
+
+    <section class="order">
+        <div class="content-wrapper">
+            <h2 class="section-header fade-up">Order of Events</h2>
+            <p class="order-date fade-up delay-1">December 4, 2026</p>
+            <div class="order-container">
+                <div class="order-list fade-up delay-2">
+                    <div class="order-item"><span class="order-time">3:00 PM</span><span class="order-event">Welcome & Ceremony</span></div>
+                    <div class="order-item"><span class="order-time">4:30 PM</span><span class="order-event">Cocktail Hour</span></div>
+                    <div class="order-item"><span class="order-time">6:00 PM</span><span class="order-event">Dinner Reception</span></div>
+                    <div class="order-item"><span class="order-time">8:00 PM</span><span class="order-event">Dancing & After Party</span></div>
+                </div>
+                <div class="order-images fade-up delay-3">
+                    <div class="photo-frame order-img-1"><img src="https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?auto=format&fit=crop&w=400&q=80" alt="Wedding Rings"></div>
+                    <div class="photo-frame order-img-2"><img src="https://images.unsplash.com/photo-1530103862676-de889dd616fd?auto=format&fit=crop&w=400&q=80" alt="Wedding Flowers"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="faq" id="faqs">
+        <div class="content-wrapper">
+            <h2 class="section-header fade-up">FAQs</h2>
+            <div class="faq-grid">
+                <div class="faq-item fade-up delay-1">
+                    <span class="faq-question">What is the dress code?</span>
+                    <p class="faq-answer">We would love for you to look your best and be comfortable! Cocktail attire is perfect—suits, dresses, or elegant separates. Please note parts of the venue have grass, so chunky heels or flats are recommended.</p>
+                </div>
+                <div class="faq-item fade-up delay-2">
+                    <span class="faq-question">Do you have a gift registry?</span>
+                    <p class="faq-answer">Celebrating with you on our special day is the best gift! If you wish to honor us with a present, we have created a registry online. You can view it on our main registry website.</p>
+                </div>
+                <div class="faq-item fade-up delay-3">
+                    <span class="faq-question">Is there accessibility access?</span>
+                    <p class="faq-answer">Yes, the venue is fully accessible with ramps and elevators for easy navigation. Please let us know if you require any additional assistance so we can coordinate ahead of time.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="contact" id="contact">
+        <div class="content-wrapper">
+            <h2 class="section-header fade-up">Contact Details</h2>
+            <div class="contact-grid">
+                <div class="contact-item fade-up delay-1">
+                    <span class="contact-label">Contact Lois</span>
+                    <div class="contact-details">
+                        <p><strong>Lois Whitehall</strong></p>
+                        <p><a href="tel:+1234567890">(123) 456-7890</a></p>
+                        <p><a href="mailto:lois@weddingwebsite.com">lois@weddingwebsite.com</a></p>
+                    </div>
+                </div>
+                <div class="contact-item fade-up delay-2">
+                    <span class="contact-label">Contact Whyte</span>
+                    <div class="contact-details">
+                        <p><strong>Whyte Samson</strong></p>
+                        <p><a href="tel:+0987654321">(098) 765-4321</a></p>
+                        <p><a href="mailto:whyte@weddingwebsite.com">whyte@weddingwebsite.com</a></p>
+                    </div>
+                </div>
+            </div>
+            <img src="https://images.unsplash.com/photo-1543888362-f673f80c657f?auto=format&fit=crop&w=300&q=80" alt="Polaroid Memory" class="polaroid-small">
+        </div>
+    </section>
+
+    <div class="modal-overlay" id="rsvp-modal">
+        <div class="modal-content">
+            <span class="close-btn" id="close-modal">&times;</span>
+            
+            <div id="modal-form">
+                <h3 class="modal-heading">RSVP</h3>
+                <form id="rsvp-form">
+                    <div class="form-group">
+                        <label for="guest-name">Full Name(s)</label>
+                        <input type="text" id="guest-name" placeholder="e.g., John & Jane Doe" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="attendance">Will you be attending?</label>
+                        <select id="attendance" required>
+                            <option value="" disabled selected>Select an option...</option>
+                            <option value="yes">Joyfully Accept</option>
+                            <option value="no">Regretfully Decline</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="events">Which events will you attend?</label>
+                        <select id="events" required>
+                            <option value="" disabled selected>Select an option...</option>
+                            <option value="all">All Events (Ceremony & Reception)</option>
+                            <option value="ceremony">Ceremony Only (3:00 PM)</option>
+                            <option value="reception">Reception Only (6:00 PM)</option>
+                            <option value="none">Not Attending</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="plus-one">Are you bringing any guests?</label>
+                        <select id="plus-one" required>
+                            <option value="" disabled selected>Select number of guests...</option>
+                            <option value="0">Just Me</option>
+                            <option value="1">+1 Guest</option>
+                            <option value="2">+2 Guests</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="modal-submit-btn">Send RSVP</button>
+                </form>
+            </div>
+
+            <div id="modal-loading" style="display: none;">
+                <div class="spinner"></div>
+                <p class="modal-text">Processing your RSVP...</p>
+            </div>
+
+            <div id="modal-success" class="modal-success" style="display: none;">
+                <h3>Thank You!</h3>
+                <p class="modal-text">Thanks for RSVPing to the wedding. We can't wait to celebrate with you!</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            /* --- SCROLL REVEAL OBSERVER --- */
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.15
+            };
+
+            const observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('show');
+                        observer.unobserve(entry.target); 
+                    }
+                });
+            }, observerOptions);
+
+            document.querySelectorAll('.fade-up, .fade-in').forEach(element => {
+                observer.observe(element);
+            });
+
+            /* --- MOBILE NAV MENU (HAMBURGER) --- */
+            const hamburger = document.getElementById('hamburger');
+            const navLinks = document.getElementById('nav-links');
+            const navItems = document.querySelectorAll('.nav-links a');
+
+            hamburger.addEventListener('click', () => {
+                hamburger.classList.toggle('active');
+                navLinks.classList.toggle('active');
+            });
+
+            navItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    hamburger.classList.remove('active');
+                    navLinks.classList.remove('active');
+                });
+            });
+
+            /* --- IMAGE SLIDER LOGIC --- */
+            const track = document.querySelector('.slider-track');
+            const slides = Array.from(track.children);
+            const nextButton = document.querySelector('.next-btn');
+            const prevButton = document.querySelector('.prev-btn');
+            const sliderWrapper = document.querySelector('.slider-wrapper');
+            
+            let currentIndex = 1; 
+            let isMoving = false;
+            let autoPlayInterval;
+
+            track.style.transform = `translateX(-${currentIndex * 100}%)`;
+
+            function updateSliderPosition(withTransition = true) {
+                if (withTransition) {
+                    track.style.transition = 'transform 0.8s ease-in-out'; 
+                } else {
+                    track.style.transition = 'none'; 
+                }
+                track.style.transform = `translateX(-${currentIndex * 100}%)`;
+            }
+
+            function moveToNextSlide() {
+                if (isMoving) return;
+                isMoving = true;
+                currentIndex++;
+                updateSliderPosition(true);
+            }
+
+            function moveToPrevSlide() {
+                if (isMoving) return;
+                isMoving = true;
+                currentIndex--;
+                updateSliderPosition(true);
+            }
+
+            track.addEventListener('transitionend', () => {
+                isMoving = false;
+                if (slides[currentIndex].id === 'first-clone') {
+                    currentIndex = 1; 
+                    updateSliderPosition(false);
+                }
+                if (slides[currentIndex].id === 'last-clone') {
+                    currentIndex = slides.length - 2; 
+                    updateSliderPosition(false);
+                }
+            });
+
+            function startAutoPlay() {
+                autoPlayInterval = setInterval(moveToNextSlide, 4500); 
+            }
+
+            function stopAutoPlay() {
+                clearInterval(autoPlayInterval);
+            }
+
+            nextButton.addEventListener('click', () => {
+                moveToNextSlide();
+                stopAutoPlay();
+                startAutoPlay();
+            });
+
+            prevButton.addEventListener('click', () => {
+                moveToPrevSlide();
+                stopAutoPlay();
+                startAutoPlay();
+            });
+
+            sliderWrapper.addEventListener('mouseenter', stopAutoPlay);
+            sliderWrapper.addEventListener('mouseleave', startAutoPlay);
+
+            startAutoPlay();
+
+            /* --- RSVP MODAL LOGIC --- */
+            const rsvpBtns = document.querySelectorAll('.open-rsvp-btn');
+            const modalOverlay = document.getElementById('rsvp-modal');
+            const closeModalBtn = document.getElementById('close-modal');
+            
+            const modalFormState = document.getElementById('modal-form');
+            const modalLoading = document.getElementById('modal-loading');
+            const modalSuccess = document.getElementById('modal-success');
+            const rsvpForm = document.getElementById('rsvp-form');
+
+            rsvpBtns.forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault(); 
+                    modalOverlay.style.display = 'flex';
+                    setTimeout(() => modalOverlay.classList.add('show'), 10);
+                    
+                    modalFormState.style.display = 'block';
+                    modalLoading.style.display = 'none';
+                    modalSuccess.style.display = 'none';
+                    rsvpForm.reset();
+                });
+            });
+
+            function closeModal() {
+                modalOverlay.classList.remove('show');
+                setTimeout(() => {
+                    modalOverlay.style.display = 'none';
+                }, 300); 
+            }
+
+            closeModalBtn.addEventListener('click', closeModal);
+
+            window.addEventListener('click', (e) => {
+                if (e.target === modalOverlay) {
+                    closeModal();
+                }
+            });
+
+            rsvpForm.addEventListener('submit', (e) => {
+                e.preventDefault(); 
+                modalFormState.style.display = 'none';
+                modalLoading.style.display = 'block';
+
+                setTimeout(() => {
+                    modalLoading.style.display = 'none';
+                    modalSuccess.style.display = 'block';
+                }, 2000);
+            });
+        });
+    </script>
+</body>
+</html>
+```
